@@ -54,7 +54,7 @@ export const products = pgTable(
         .using("bm25", table.id, table.title, table.description, table.category)
         .with({
           key_field: "id",
-          text_fields: JSON.stringify(searchFields),
+          text_fields: `'${JSON.stringify(searchFields)}'`,
         }),
     ];
   },

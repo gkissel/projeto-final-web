@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: docker
-      POSTGRES_DB: nest-clean-pg
+      POSTGRES_DB: nest-clean
     volumes:
       - ./data/pg:/data/postgres
     deploy:
@@ -21,7 +21,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: docker
-      POSTGRES_DB: nest-clean-pg
+      POSTGRES_DB: nest-clean
     volumes:
       - ./data/pg:/data/postgres
     deploy:
