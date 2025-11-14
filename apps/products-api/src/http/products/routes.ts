@@ -6,6 +6,7 @@ import {
   getProductById,
   listProducts,
 } from "../../lib/db/repositories/products-repository";
+import { tryCatch } from "../../lib/utils/try-catch";
 import { assertAdmin } from "../utils/auth";
 
 const productSchema = z
@@ -42,6 +43,18 @@ const errorSchema = z.object({
   statusCode: z.number().int(),
 });
 
+const authErrorSchema = errorSchema.extend({
+  statusCode: z.union([z.literal(401), z.literal(403)]),
+});
+
+const formatError = (status: number, message: string) => ({
+  statusCode: status,
+  message,
+});
+
+const BAD_REQUEST_DESCRIPTION = "Parâmetros inválidos";
+const INTERNAL_ERROR_DESCRIPTION = "Erro interno do servidor";
+
 const createProductSchema = z.object({
   title: z.string().min(3).max(255),
   description: z.string().min(10),
@@ -75,25 +88,48 @@ const listProductsRoute = createRoute({
         },
       },
     },
+    400: {
+      description: BAD_REQUEST_DESCRIPTION,
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
+    500: {
+      description: INTERNAL_ERROR_DESCRIPTION,
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
   },
 });
 
 productsRoutes.openapi(listProductsRoute, async (c) => {
   const { busca, categoria, page, limit } = c.req.valid("query");
 
-  const result = await listProducts({
-    search: busca ?? undefined,
-    category: categoria ?? undefined,
-    page,
-    limit,
-  });
+  const [error, result] = await tryCatch(
+    listProducts({
+      search: busca ?? undefined,
+      category: categoria ?? undefined,
+      page,
+      limit,
+    }),
+  );
 
-  return c.json(result);
+  if (error || !result) {
+    console.error(error ?? new Error("Falha ao listar produtos"));
+    return c.json(formatError(500, INTERNAL_ERROR_DESCRIPTION), 500);
+  }
+
+  return c.json(result, 200);
 });
 
 const getProductRoute = createRoute({
   method: "get",
-  path: "/:id",
+  path: "/{id}",
   tags: ["Produtos"],
   summary: "Detalhe de um produto",
   request: {
@@ -110,8 +146,24 @@ const getProductRoute = createRoute({
         },
       },
     },
+    400: {
+      description: BAD_REQUEST_DESCRIPTION,
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
     404: {
       description: "Produto não encontrado",
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
+    500: {
+      description: INTERNAL_ERROR_DESCRIPTION,
       content: {
         "application/json": {
           schema: errorSchema,
@@ -123,10 +175,16 @@ const getProductRoute = createRoute({
 
 productsRoutes.openapi(getProductRoute, async (c) => {
   const { id } = c.req.valid("param");
-  const product = await getProductById(id);
+
+  const [error, product] = await tryCatch(getProductById(id));
+
+  if (error) {
+    console.error(error);
+    return c.json(formatError(500, INTERNAL_ERROR_DESCRIPTION), 500);
+  }
 
   if (!product) {
-    return c.json({ message: "Produto não encontrado", statusCode: 404 }, 404);
+    return c.json(formatError(404, "Produto não encontrado"), 404);
   }
 
   return c.json(product, 200);
@@ -156,8 +214,38 @@ const createProductRoute = createRoute({
         },
       },
     },
-    401: { description: "Não autenticado" },
-    403: { description: "Sem permissão" },
+    400: {
+      description: BAD_REQUEST_DESCRIPTION,
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
+    401: {
+      description: "Não autenticado",
+      content: {
+        "application/json": {
+          schema: authErrorSchema,
+        },
+      },
+    },
+    403: {
+      description: "Sem permissão",
+      content: {
+        "application/json": {
+          schema: authErrorSchema,
+        },
+      },
+    },
+    500: {
+      description: INTERNAL_ERROR_DESCRIPTION,
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
   },
 });
 
@@ -165,14 +253,19 @@ productsRoutes.openapi(createProductRoute, async (c) => {
   assertAdmin(c);
   const body = c.req.valid("json");
 
-  const product = await createProduct(body);
+  const [error, product] = await tryCatch(createProduct(body));
+
+  if (error || !product) {
+    console.error(error ?? new Error("Falha ao criar produto"));
+    return c.json(formatError(500, INTERNAL_ERROR_DESCRIPTION), 500);
+  }
 
   return c.json(product, 201);
 });
 
 const deleteProductRoute = createRoute({
   method: "delete",
-  path: "/:id",
+  path: "/{id}",
   tags: ["Produtos"],
   summary: "Remove um produto (rota autenticada)",
   security: [{ Bearer: [] }],
@@ -181,10 +274,40 @@ const deleteProductRoute = createRoute({
   },
   responses: {
     204: { description: "Produto excluído" },
-    401: { description: "Não autenticado" },
-    403: { description: "Sem permissão" },
+    400: {
+      description: BAD_REQUEST_DESCRIPTION,
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
+    401: {
+      description: "Não autenticado",
+      content: {
+        "application/json": {
+          schema: authErrorSchema,
+        },
+      },
+    },
+    403: {
+      description: "Sem permissão",
+      content: {
+        "application/json": {
+          schema: authErrorSchema,
+        },
+      },
+    },
     404: {
       description: "Produto não encontrado",
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
+    500: {
+      description: INTERNAL_ERROR_DESCRIPTION,
       content: {
         "application/json": {
           schema: errorSchema,
@@ -198,10 +321,15 @@ productsRoutes.openapi(deleteProductRoute, async (c) => {
   assertAdmin(c);
   const { id } = c.req.valid("param");
 
-  const removed = await deleteProductById(id);
+  const [error, removed] = await tryCatch(deleteProductById(id));
+
+  if (error) {
+    console.error(error);
+    return c.json(formatError(500, INTERNAL_ERROR_DESCRIPTION), 500);
+  }
 
   if (!removed) {
-    return c.json({ message: "Produto não encontrado", statusCode: 404 }, 404);
+    return c.json(formatError(404, "Produto não encontrado"), 404);
   }
 
   return c.body(null, 204);

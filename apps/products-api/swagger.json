@@ -4,14 +4,6 @@
   "components": {
     "securitySchemes": { "Bearer": { "type": "http", "scheme": "bearer" } },
     "schemas": {
-      "Health Status": {
-        "type": "object",
-        "properties": {
-          "status": { "type": "number", "example": 200 },
-          "timestamp": { "type": "string", "format": "date" }
-        },
-        "required": ["status", "timestamp"]
-      },
       "Product": {
         "type": "object",
         "properties": {
@@ -50,7 +42,29 @@
             "description": "Get the health status",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Health Status" }
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": { "type": "number", "example": 200 },
+                    "timestamp": { "type": "string", "format": "date" }
+                  },
+                  "required": ["statusCode", "timestamp"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message", "statusCode"]
+                }
               }
             }
           }
@@ -132,6 +146,36 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Parâmetros inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message", "statusCode"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message", "statusCode"]
+                }
+              }
+            }
           }
         }
       },
@@ -176,12 +220,80 @@
               }
             }
           },
-          "401": { "description": "Não autenticado" },
-          "403": { "description": "Sem permissão" }
+          "400": {
+            "description": "Parâmetros inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message", "statusCode"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": {
+                      "oneOf": [
+                        { "type": "number", "enum": [401] },
+                        { "type": "number", "enum": [403] }
+                      ]
+                    }
+                  },
+                  "required": ["message", "statusCode"]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": {
+                      "oneOf": [
+                        { "type": "number", "enum": [401] },
+                        { "type": "number", "enum": [403] }
+                      ]
+                    }
+                  },
+                  "required": ["message", "statusCode"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message", "statusCode"]
+                }
+              }
+            }
+          }
         }
       }
     },
-    "/produtos/:id": {
+    "/produtos/{id}": {
       "get": {
         "tags": ["Produtos"],
         "summary": "Detalhe de um produto",
@@ -202,8 +314,38 @@
               }
             }
           },
+          "400": {
+            "description": "Parâmetros inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message", "statusCode"]
+                }
+              }
+            }
+          },
           "404": {
             "description": "Produto não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message", "statusCode"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
             "content": {
               "application/json": {
                 "schema": {
@@ -233,10 +375,78 @@
         ],
         "responses": {
           "204": { "description": "Produto excluído" },
-          "401": { "description": "Não autenticado" },
-          "403": { "description": "Sem permissão" },
+          "400": {
+            "description": "Parâmetros inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message", "statusCode"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": {
+                      "oneOf": [
+                        { "type": "number", "enum": [401] },
+                        { "type": "number", "enum": [403] }
+                      ]
+                    }
+                  },
+                  "required": ["message", "statusCode"]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": {
+                      "oneOf": [
+                        { "type": "number", "enum": [401] },
+                        { "type": "number", "enum": [403] }
+                      ]
+                    }
+                  },
+                  "required": ["message", "statusCode"]
+                }
+              }
+            }
+          },
           "404": {
             "description": "Produto não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message", "statusCode"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
             "content": {
               "application/json": {
                 "schema": {

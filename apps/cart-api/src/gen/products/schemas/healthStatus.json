@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "status": { "type": "number", "example": 200 },
+    "timestamp": { "type": "string", "format": "date" }
+  },
+  "required": ["status", "timestamp"],
+  "x-readme-ref-name": "Health Status"
+}

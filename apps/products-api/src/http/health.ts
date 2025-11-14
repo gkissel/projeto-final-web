@@ -3,14 +3,17 @@ import { db } from "../lib/db";
 
 export const health = new OpenAPIHono();
 
-const healthResponseSchema = z
-  .object({
-    status: z.number().openapi({
-      example: 200,
-    }),
-    timestamp: z.date(),
-  })
-  .openapi("Health Status");
+const healthResponseSchema = z.object({
+  statusCode: z.number().openapi({
+    example: 200,
+  }),
+  timestamp: z.date(),
+});
+
+const errorSchema = z.object({
+  message: z.string(),
+  statusCode: z.number().int(),
+});
 
 const healthRoute = createRoute({
   method: "get",
@@ -24,6 +27,14 @@ const healthRoute = createRoute({
       },
       description: "Get the health status",
     },
+    400: {
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+      description: "Error",
+    },
   },
 });
 
@@ -34,7 +45,7 @@ health.openapi(healthRoute, async (c) => {
 
   return c.json(
     {
-      status: 200,
+      statusCode: 200,
       timestamp: new Date(),
     },
     200,

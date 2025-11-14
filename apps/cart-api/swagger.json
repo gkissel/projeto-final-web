@@ -4,13 +4,70 @@
   "components": {
     "securitySchemes": { "Bearer": { "type": "http", "scheme": "bearer" } },
     "schemas": {
-      "Health Status": {
+      "CartItem": {
         "type": "object",
         "properties": {
-          "status": { "type": "number", "example": 200 },
-          "timestamp": { "type": "string", "format": "date" }
+          "id": { "type": "string", "format": "uuid" },
+          "productId": { "type": "string", "format": "uuid" },
+          "quantity": { "type": "integer", "minimum": 1 },
+          "unitPrice": { "type": "number", "minimum": 0 },
+          "subtotal": { "type": "number", "minimum": 0 },
+          "product": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "slug": { "type": "string" },
+              "title": { "type": "string" },
+              "description": { "type": "string" },
+              "price": { "type": "number" },
+              "stock": { "type": "integer", "minimum": 0 },
+              "category": { "type": "string" },
+              "imageUrl": { "type": "string", "format": "uri" },
+              "createdAt": { "type": "string", "format": "date-time" },
+              "updatedAt": { "type": "string", "format": "date-time" }
+            },
+            "required": [
+              "id",
+              "slug",
+              "title",
+              "description",
+              "price",
+              "stock",
+              "category",
+              "imageUrl",
+              "createdAt",
+              "updatedAt"
+            ]
+          }
         },
-        "required": ["status", "timestamp"]
+        "required": [
+          "id",
+          "productId",
+          "quantity",
+          "unitPrice",
+          "subtotal",
+          "product"
+        ]
+      },
+      "CartSummary": {
+        "type": "object",
+        "properties": {
+          "totalItems": { "type": "integer", "minimum": 0 },
+          "totalQuantity": { "type": "integer", "minimum": 0 },
+          "totalAmount": { "type": "number", "minimum": 0 }
+        },
+        "required": ["totalItems", "totalQuantity", "totalAmount"]
+      },
+      "CartResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CartItem" }
+          },
+          "summary": { "$ref": "#/components/schemas/CartSummary" }
+        },
+        "required": ["items", "summary"]
       }
     },
     "parameters": {}
@@ -20,10 +77,330 @@
       "get": {
         "responses": {
           "200": {
-            "description": "Retrieve the user",
+            "description": "HealthCheck",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Health Status" }
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "number", "example": 200 },
+                    "timestamp": { "type": "string", "format": "date" }
+                  },
+                  "required": ["status", "timestamp"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sacola": {
+      "get": {
+        "tags": ["Sacola"],
+        "summary": "Retorna os itens da sacola do usuário",
+        "responses": {
+          "200": {
+            "description": "Sacola atual",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CartResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Sacola"],
+        "summary": "Adiciona um item na sacola",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "productId": { "type": "string", "format": "uuid" },
+                  "quantity": { "type": "integer", "minimum": 1, "default": 1 }
+                },
+                "required": ["productId"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Item adicionado",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CartItem" }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Sacola"],
+        "summary": "Esvazia a sacola",
+        "responses": {
+          "204": { "description": "Sacola esvaziada" },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sacola/{itemId}": {
+      "patch": {
+        "tags": ["Sacola"],
+        "summary": "Atualiza a quantidade de um item",
+        "parameters": [
+          {
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true,
+            "name": "itemId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "quantity": { "type": "integer", "minimum": 1 }
+                },
+                "required": ["quantity"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Item atualizado",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CartItem" }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Item não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Sacola"],
+        "summary": "Remove um item da sacola",
+        "parameters": [
+          {
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true,
+            "name": "itemId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": { "description": "Item removido" },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Item não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
               }
             }
           }

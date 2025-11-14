@@ -9,6 +9,7 @@
     "build": "tsc",
     "start": "pnpm env:load node dist/server.js",
     "swagger": "pnpm env:load tsx src/swagger.ts && pnpm lint",
+    "kubb": "pnpm env:load kubb generate && pnpm lint",
     "db:generate": "pnpm env:load drizzle-kit generate",
     "db:migrate": "pnpm env:load drizzle-kit migrate"
   },
@@ -20,10 +21,16 @@
     "better-auth": "^1.3.34",
     "drizzle-orm": "^0.44.7",
     "hono": "^4.10.5",
+    "ky": "^1.14.0",
     "pg": "^8.16.3"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.2.6",
+    "@kubb/cli": "^4.5.9",
+    "@kubb/core": "^4.5.9",
+    "@kubb/plugin-client": "^4.5.9",
+    "@kubb/plugin-oas": "^4.5.9",
+    "@kubb/plugin-ts": "^4.5.9",
     "@total-typescript/ts-reset": "^0.6.1",
     "@types/node": "^24.10.1",
     "@types/pg": "^8.15.6",

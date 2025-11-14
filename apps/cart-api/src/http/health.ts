@@ -2,14 +2,12 @@ import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 
 export const health = new OpenAPIHono();
 
-const healthResponseSchema = z
-  .object({
-    status: z.number().openapi({
-      example: 200,
-    }),
-    timestamp: z.date(),
-  })
-  .openapi("Health Status");
+const healthResponseSchema = z.object({
+  status: z.number().openapi({
+    example: 200,
+  }),
+  timestamp: z.date(),
+});
 
 const healthRoute = createRoute({
   method: "get",
@@ -21,7 +19,7 @@ const healthRoute = createRoute({
           schema: healthResponseSchema,
         },
       },
-      description: "Retrieve the user",
+      description: "HealthCheck",
     },
   },
 });
