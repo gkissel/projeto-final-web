@@ -1,14 +1,12 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { env } from "@repo/env";
 import { cors } from "hono/cors";
-import { health } from "./http/health.js";
-import { auth } from "./lib/auth/index.js";
+import { health } from "./http/health";
+import { productsRoutes } from "./http/products/routes";
+import { type AuthBindings, auth } from "./lib/auth/index";
 
 type HonoAuth = {
-  Variables: {
-    user: typeof auth.$Infer.Session.user | null;
-    session: typeof auth.$Infer.Session.session | null;
-  };
+  Variables: AuthBindings;
 };
 
 export const app = new OpenAPIHono<HonoAuth>();
@@ -54,3 +52,4 @@ app.get("/", (c) => {
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 app.route("/health", health);
+app.route("/produtos", productsRoutes);

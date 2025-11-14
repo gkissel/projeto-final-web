@@ -11,6 +11,33 @@
           "timestamp": { "type": "string", "format": "date" }
         },
         "required": ["status", "timestamp"]
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "slug": { "type": "string", "example": "tenis-super-confortavel" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "price": { "type": "number", "example": 299.9 },
+          "stock": { "type": "integer", "minimum": 0 },
+          "category": { "type": "string" },
+          "imageUrl": { "type": "string", "format": "uri" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "description",
+          "price",
+          "stock",
+          "category",
+          "imageUrl",
+          "createdAt",
+          "updatedAt"
+        ]
       }
     },
     "parameters": {}
@@ -20,10 +47,206 @@
       "get": {
         "responses": {
           "200": {
-            "description": "Retrieve the user",
+            "description": "Get the health status",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Health Status" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/produtos": {
+      "get": {
+        "tags": ["Produtos"],
+        "summary": "Lista produtos com filtro e paginação",
+        "parameters": [
+          {
+            "schema": { "type": "string", "minLength": 1, "example": "Tênis" },
+            "required": false,
+            "name": "busca",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "Calçados"
+            },
+            "required": false,
+            "name": "categoria",
+            "in": "query"
+          },
+          {
+            "schema": { "type": "integer", "minimum": 1, "default": 1 },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de produtos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Product" }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "default": 1
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 50,
+                          "default": 10
+                        },
+                        "total": { "type": "integer", "minimum": 0 },
+                        "totalPages": { "type": "integer", "minimum": 0 }
+                      },
+                      "required": ["total", "totalPages"]
+                    }
+                  },
+                  "required": ["items", "meta"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Produtos"],
+        "summary": "Cria um novo produto (rota autenticada)",
+        "security": [{ "Bearer": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 255
+                  },
+                  "description": { "type": "string", "minLength": 10 },
+                  "price": { "type": "number", "exclusiveMinimum": 0 },
+                  "stock": { "type": "integer", "minimum": 0, "default": 0 },
+                  "category": { "type": "string", "minLength": 3 },
+                  "imageUrl": { "type": "string", "format": "uri" }
+                },
+                "required": [
+                  "title",
+                  "description",
+                  "price",
+                  "category",
+                  "imageUrl"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Produto criado",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Product" }
+              }
+            }
+          },
+          "401": { "description": "Não autenticado" },
+          "403": { "description": "Sem permissão" }
+        }
+      }
+    },
+    "/produtos/:id": {
+      "get": {
+        "tags": ["Produtos"],
+        "summary": "Detalhe de um produto",
+        "parameters": [
+          {
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produto encontrado",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Product" }
+              }
+            }
+          },
+          "404": {
+            "description": "Produto não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message", "statusCode"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Produtos"],
+        "summary": "Remove um produto (rota autenticada)",
+        "security": [{ "Bearer": [] }],
+        "parameters": [
+          {
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": { "description": "Produto excluído" },
+          "401": { "description": "Não autenticado" },
+          "403": { "description": "Sem permissão" },
+          "404": {
+            "description": "Produto não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message", "statusCode"]
+                }
               }
             }
           }

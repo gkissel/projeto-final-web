@@ -8,6 +8,13 @@
       "when": 1763129268353,
       "tag": "0000_ambiguous_scorpion",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1763130495077,
+      "tag": "0001_long_nebula",
+      "breakpoints": true
     }
   ]
 }
