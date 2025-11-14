@@ -1,0 +1,31 @@
+services:
+  postgres-produtos:
+    image: paradedb/paradedb:latest
+    ports:
+      - 5440:5432
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: docker
+      POSTGRES_DB: nest-clean-pg
+    volumes:
+      - ./data/pg:/data/postgres
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: '1G'
+  postgres-sacola:
+    image: paradedb/paradedb:latest
+    ports:
+      - 5441:5432
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: docker
+      POSTGRES_DB: nest-clean-pg
+    volumes:
+      - ./data/pg:/data/postgres
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: '1G'
