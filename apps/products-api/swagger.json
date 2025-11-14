@@ -1,0 +1,35 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Projeto Web Produtos", "version": "1" },
+  "components": {
+    "securitySchemes": { "Bearer": { "type": "http", "scheme": "bearer" } },
+    "schemas": {
+      "Health Status": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "number", "example": 200 },
+          "timestamp": { "type": "string", "format": "date" }
+        },
+        "required": ["status", "timestamp"]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Retrieve the user",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Health Status" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}
