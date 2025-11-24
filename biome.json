@@ -34,7 +34,13 @@
       },
       "style": {
         "recommended": true,
-        "useImportType": "off"
+        "useImportType": "off",
+        "useComponentExportOnlyModules": {
+          "level": "info",
+          "options": {
+            "allowExportNames": ["metadata", "viewport"]
+          }
+        }
       },
       "nursery": {
         "recommended": true,
