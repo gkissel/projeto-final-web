@@ -57,14 +57,41 @@ Certifique-se de ter instalado em sua máquina:
     pnpm install
     ```
 
-3.  **Suba os bancos de dados:**
+3.  **Configurar Variáveis de Ambiente:**
+
+    Crie um arquivo `.env` na raiz do projeto com o seguinte conteúdo (ajuste se necessário):
+
+    ```env
+    NODE_ENV=development
+    BETTER_AUTH_SECRET=jBzRSAV5yWv8fwELOE7vD2ZOEHgfny80
+
+    # Products API
+    PRODUCTS_DATABASE_URL=postgresql://postgres:docker@localhost:5440/nest-clean
+    PRODUCTS_PORT=3333
+    PRODUCTS_API_URL=http://localhost:3333/
+
+    # Cart API
+    CART_DATABASE_URL=postgresql://postgres:docker@localhost:5441/nest-clean
+    CART_PORT=3334
+    CART_API_URL=http://localhost:3334/
+
+    # Auth
+    AUTH_API_URL=http://localhost:3333/api/auth/
+
+    # Frontend
+    FRONT_END_URL=http://localhost:3000
+    NEXT_PUBLIC_PRODUCTS_API_URL=http://localhost:3333/
+    NEXT_PUBLIC_CART_API_URL=http://localhost:3334/
+    ```
+
+4.  **Suba os bancos de dados:**
 
     ```bash
     docker-compose up -d
     ```
     Isso iniciará duas instâncias do PostgreSQL (uma para produtos na porta 5440 e outra para o carrinho na porta 5441).
 
-4.  **Configure o Banco de Dados (Migrações e Seed):**
+5.  **Configure o Banco de Dados (Migrações e Seed):**
 
     Execute as migrações para criar as tabelas e popule o banco de produtos com dados iniciais:
 
