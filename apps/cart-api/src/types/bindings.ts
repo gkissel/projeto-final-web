@@ -1,4 +1,4 @@
-import type { GetSession200 } from "../gen/auth/types/GetGetSession.js";
+import { type GetSession200 } from "../gen/auth/types/GetGetSession.ts";
 
 export type CartContextVariables = {
   user: GetSession200["user"] | null;

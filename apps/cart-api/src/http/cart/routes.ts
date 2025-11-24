@@ -1,14 +1,20 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+import ky from "ky";
 import { getProdutosId } from "../../gen/products/index.js";
 import type { Product } from "../../gen/products/types/Product.js";
 import {
   clearUserCart,
+  getCartMetadata,
+  getCoupon,
   listCartItems,
+  removeCartCoupon,
   removeCartItem,
   removeItemsByProduct,
+  updateCartCoupon,
   updateCartItemQuantity,
+  updateCartZipCode,
   upsertCartItem,
 } from "../../lib/db/repositories/cart-repository.js";
 import type { CartItem } from "../../lib/db/schemas/db-schema.js";
@@ -18,6 +24,8 @@ import {
   cartItemInputSchema,
   cartItemSchema,
   cartSchema,
+  cepInputSchema,
+  couponInputSchema,
   updateCartItemSchema,
 } from "./schemas.js";
 
@@ -51,7 +59,12 @@ type CartItemResponse = {
 type CartSummary = {
   totalItems: number;
   totalQuantity: number;
+  subtotal: number;
+  shipping: number;
+  discount: number;
   totalAmount: number;
+  zipCode?: string | null;
+  couponCode?: string | null;
 };
 
 type CartResponse = {
@@ -96,16 +109,44 @@ const fetchProduct = async (productId: string, accessToken?: string) => {
   return product;
 };
 
+const calculateShipping = async (zipCode: string) => {
+  try {
+    const response = await ky
+      .get(`https://brasilapi.com.br/api/cep/v2/${zipCode}`, { timeout: 5000 })
+      .json<{ state: string }>();
+
+    const state = response.state;
+
+    if (["SP", "RJ", "MG", "ES"].includes(state)) return 15.0;
+    if (["PR", "SC", "RS"].includes(state)) return 25.0;
+    if (["DF", "GO", "MT", "MS"].includes(state)) return 30.0;
+    return 50.0;
+  } catch (error) {
+    console.error("Error fetching CEP:", error);
+    return 0;
+  }
+};
+
 async function getCart(
   userId: string,
   accessToken?: string,
 ): Promise<CartResponse> {
   const items = await listCartItems(userId);
+  const cartMeta = await getCartMetadata(userId);
 
   if (items.length === 0) {
     return {
       items: [],
-      summary: { totalItems: 0, totalQuantity: 0, totalAmount: 0 },
+      summary: {
+        totalItems: 0,
+        totalQuantity: 0,
+        subtotal: 0,
+        shipping: 0,
+        discount: 0,
+        totalAmount: 0,
+        zipCode: cartMeta?.zipCode,
+        couponCode: cartMeta?.couponCode,
+      },
     };
   }
 
@@ -134,15 +175,47 @@ async function getCart(
     })
     .filter((item): item is CartItemResponse => item !== null);
 
-  const summary = responseItems.reduce<CartSummary>(
-    (acc, item) => {
-      acc.totalItems += 1;
-      acc.totalQuantity += item.quantity;
-      acc.totalAmount = Number((acc.totalAmount + item.subtotal).toFixed(2));
-      return acc;
-    },
-    { totalItems: 0, totalQuantity: 0, totalAmount: 0 },
-  );
+  const subtotal = responseItems.reduce((acc, item) => acc + item.subtotal, 0);
+
+  let shipping = 0;
+  if (cartMeta?.zipCode) {
+    shipping = await calculateShipping(cartMeta.zipCode);
+  }
+
+  let discount = 0;
+  if (cartMeta?.couponCode) {
+    const coupon = await getCoupon(cartMeta.couponCode);
+    if (coupon) {
+      const minPurchase = Number(coupon.minPurchase);
+      if (subtotal >= minPurchase) {
+        if (coupon.type === "percent") {
+          discount = (subtotal * Number(coupon.value)) / 100;
+        } else if (coupon.type === "fixed") {
+          discount = Number(coupon.value);
+        } else if (coupon.type === "free_shipping") {
+          discount = shipping;
+        }
+      }
+    }
+  }
+
+  const totalWithShipping = subtotal + shipping;
+  if (discount > totalWithShipping) {
+    discount = totalWithShipping;
+  }
+
+  const totalAmount = totalWithShipping - discount;
+
+  const summary: CartSummary = {
+    totalItems: responseItems.length,
+    totalQuantity: responseItems.reduce((acc, item) => acc + item.quantity, 0),
+    subtotal: Number(subtotal.toFixed(2)),
+    shipping: Number(shipping.toFixed(2)),
+    discount: Number(discount.toFixed(2)),
+    totalAmount: Number(totalAmount.toFixed(2)),
+    zipCode: cartMeta?.zipCode,
+    couponCode: cartMeta?.couponCode,
+  };
 
   return { items: responseItems, summary };
 }
@@ -433,6 +506,57 @@ cartRoutes.openapi(updateCartItemRoute, async (c) => {
   return c.json(item, 200);
 });
 
+const removeCouponRoute = createRoute({
+  method: "delete",
+  path: "/cupom",
+  tags: ["Sacola"],
+  summary: "Remove o cupom de desconto",
+  responses: {
+    200: {
+      description: "Cupom removido",
+      content: {
+        "application/json": {
+          schema: cartSchema,
+        },
+      },
+    },
+    401: {
+      description: "Não autenticado",
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
+    500: {
+      description: "Erro interno",
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
+  },
+});
+
+cartRoutes.openapi(removeCouponRoute, async (c) => {
+  const user = ensureUser(c);
+  const accessToken = c.get("accessToken") ?? undefined;
+
+  await removeCartCoupon(user.id);
+
+  const [error, cart] = await tryCatch(getCart(user.id, accessToken));
+
+  if (error || !cart) {
+    console.error(error);
+    throw new HTTPException(500, {
+      message: "Não foi possível recuperar a sacola.",
+    });
+  }
+
+  return c.json(cart, 200);
+});
+
 const deleteCartItemRoute = createRoute({
   method: "delete",
   path: "/{itemId}",
@@ -540,4 +664,150 @@ cartRoutes.openapi(clearCartRoute, async (c) => {
   }
 
   return c.body(null, 204);
+});
+
+const updateCepRoute = createRoute({
+  method: "post",
+  path: "/cep",
+  tags: ["Sacola"],
+  summary: "Atualiza o CEP da sacola",
+  request: {
+    body: {
+      content: {
+        "application/json": {
+          schema: cepInputSchema,
+        },
+      },
+    },
+  },
+  responses: {
+    200: {
+      description: "CEP atualizado",
+      content: {
+        "application/json": {
+          schema: cartSchema,
+        },
+      },
+    },
+    400: {
+      description: "Parâmetros inválidos",
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
+    401: {
+      description: "Não autenticado",
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
+    500: {
+      description: "Erro interno",
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
+  },
+});
+
+cartRoutes.openapi(updateCepRoute, async (c) => {
+  const user = ensureUser(c);
+  const accessToken = c.get("accessToken") ?? undefined;
+  const body = c.req.valid("json");
+
+  await updateCartZipCode(user.id, body.zipCode);
+
+  const [error, cart] = await tryCatch(getCart(user.id, accessToken));
+
+  if (error || !cart) {
+    console.error(error);
+    throw new HTTPException(500, {
+      message: "Não foi possível recuperar a sacola.",
+    });
+  }
+
+  return c.json(cart, 200);
+});
+
+const applyCouponRoute = createRoute({
+  method: "post",
+  path: "/cupom",
+  tags: ["Sacola"],
+  summary: "Aplica um cupom de desconto",
+  request: {
+    body: {
+      content: {
+        "application/json": {
+          schema: couponInputSchema,
+        },
+      },
+    },
+  },
+  responses: {
+    200: {
+      description: "Cupom aplicado",
+      content: {
+        "application/json": {
+          schema: cartSchema,
+        },
+      },
+    },
+    400: {
+      description: "Cupom inválido",
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
+    401: {
+      description: "Não autenticado",
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
+    500: {
+      description: "Erro interno",
+      content: {
+        "application/json": {
+          schema: errorSchema,
+        },
+      },
+    },
+  },
+});
+
+cartRoutes.openapi(applyCouponRoute, async (c) => {
+  const user = ensureUser(c);
+  const accessToken = c.get("accessToken") ?? undefined;
+  const body = c.req.valid("json");
+
+  const coupon = await getCoupon(body.code);
+
+  if (!coupon) {
+    throw new HTTPException(400, {
+      message: "Cupom inválido.",
+    });
+  }
+
+  await updateCartCoupon(user.id, body.code);
+
+  const [error, cart] = await tryCatch(getCart(user.id, accessToken));
+
+  if (error || !cart) {
+    console.error(error);
+    throw new HTTPException(500, {
+      message: "Não foi possível recuperar a sacola.",
+    });
+  }
+
+  return c.json(cart, 200);
 });

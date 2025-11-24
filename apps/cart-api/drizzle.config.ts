@@ -10,6 +10,6 @@ export default defineConfig({
   ],
   dialect: "postgresql",
   dbCredentials: {
-    url: env.PRODUCTS_DATABASE_URL,
+    url: env.CART_DATABASE_URL,
   },
 });

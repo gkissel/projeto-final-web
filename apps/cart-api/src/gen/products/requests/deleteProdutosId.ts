@@ -3,8 +3,8 @@
  * Do not edit manually.
  */
 
-import type { RequestConfig, ResponseErrorConfig } from "@/lib/api-client";
-import fetch from "@/lib/api-client";
+import type { RequestConfig, ResponseErrorConfig } from "@/lib/api-client.ts";
+import fetch from "@/lib/api-client.ts";
 import type {
   DeleteProdutosId400,
   DeleteProdutosId401,

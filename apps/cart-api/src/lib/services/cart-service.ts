@@ -1,6 +1,5 @@
 import { HTTPException } from "hono/http-exception";
-import { getProdutosId } from "../../gen/products/index.js";
-import type { Product } from "../../gen/products/types/Product.js";
+import { getProdutosId, type Product } from "../../gen/products/index.ts";
 import {
   clearUserCart,
   listCartItems,

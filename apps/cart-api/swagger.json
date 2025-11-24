@@ -54,9 +54,21 @@
         "properties": {
           "totalItems": { "type": "integer", "minimum": 0 },
           "totalQuantity": { "type": "integer", "minimum": 0 },
-          "totalAmount": { "type": "number", "minimum": 0 }
+          "subtotal": { "type": "number", "minimum": 0 },
+          "shipping": { "type": "number", "minimum": 0 },
+          "discount": { "type": "number", "minimum": 0 },
+          "totalAmount": { "type": "number", "minimum": 0 },
+          "zipCode": { "type": ["string", "null"] },
+          "couponCode": { "type": ["string", "null"] }
         },
-        "required": ["totalItems", "totalQuantity", "totalAmount"]
+        "required": [
+          "totalItems",
+          "totalQuantity",
+          "subtotal",
+          "shipping",
+          "discount",
+          "totalAmount"
+        ]
       },
       "CartResponse": {
         "type": "object",
@@ -376,6 +388,196 @@
           },
           "404": {
             "description": "Item não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sacola/cep": {
+      "post": {
+        "tags": ["Sacola"],
+        "summary": "Atualiza o CEP da sacola",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "zipCode": { "type": "string", "pattern": "^\\d{8}$" }
+                },
+                "required": ["zipCode"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CEP atualizado",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CartResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sacola/cupom": {
+      "post": {
+        "tags": ["Sacola"],
+        "summary": "Aplica um cupom de desconto",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "code": { "type": "string", "minLength": 1 } },
+                "required": ["code"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cupom aplicado",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CartResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Cupom inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "statusCode": { "type": "integer" }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Sacola"],
+        "summary": "Remove o cupom de desconto",
+        "responses": {
+          "200": {
+            "description": "Cupom removido",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CartResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
             "content": {
               "application/json": {
                 "schema": {

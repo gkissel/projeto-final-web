@@ -3,8 +3,8 @@
  * Do not edit manually.
  */
 
-import type { RequestConfig, ResponseErrorConfig } from "@/lib/api-client";
-import fetch from "@/lib/api-client";
+import type { RequestConfig, ResponseErrorConfig } from "@/lib/auth-client.ts";
+import fetch from "@/lib/auth-client.ts";
 import type {
   ImpersonateUser400,
   ImpersonateUser401,

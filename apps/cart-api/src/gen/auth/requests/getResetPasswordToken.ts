@@ -3,8 +3,8 @@
  * Do not edit manually.
  */
 
-import type { RequestConfig, ResponseErrorConfig } from "@/lib/api-client";
-import fetch from "@/lib/api-client";
+import type { RequestConfig, ResponseErrorConfig } from "@/lib/auth-client.ts";
+import fetch from "@/lib/auth-client.ts";
 import type {
   GetResetPasswordToken400,
   GetResetPasswordToken401,
@@ -17,7 +17,7 @@ import type {
 } from "../types/GetResetPasswordToken.ts";
 
 function getGetResetPasswordTokenUrl() {
-  const res = { method: "GET", url: `/reset-password/${token}` as const };
+  const res = { method: "GET", url: `/reset-password/` as const };
   return res;
 }
 

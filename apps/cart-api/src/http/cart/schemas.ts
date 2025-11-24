@@ -28,7 +28,12 @@ export const cartSummarySchema = z
   .object({
     totalItems: z.number().int().nonnegative(),
     totalQuantity: z.number().int().nonnegative(),
+    subtotal: z.number().nonnegative(),
+    shipping: z.number().nonnegative(),
+    discount: z.number().nonnegative(),
     totalAmount: z.number().nonnegative(),
+    zipCode: z.string().nullable().optional(),
+    couponCode: z.string().nullable().optional(),
   })
   .openapi("CartSummary");
 
@@ -47,4 +52,12 @@ export const cartItemInputSchema = z.object({
 
 export const updateCartItemSchema = z.object({
   quantity: z.number().int().min(1),
+});
+
+export const cepInputSchema = z.object({
+  zipCode: z.string().regex(/^\d{8}$/, "CEP deve ter 8 dígitos"),
+});
+
+export const couponInputSchema = z.object({
+  code: z.string().min(1),
 });

@@ -1,6 +1,6 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "../index.js";
-import { cartItems } from "../schemas/db-schema.js";
+import { cartItems, carts, coupons } from "../schemas/db-schema.js";
 
 export type UpsertCartItemInput = {
   userId: string;
@@ -98,6 +98,54 @@ export async function removeItemsByProduct({
     .delete(cartItems)
     .where(
       and(eq(cartItems.userId, userId), eq(cartItems.productId, productId)),
-    )
-    .returning({ id: cartItems.id });
+    );
+}
+
+export async function getCartMetadata(userId: string) {
+  const [cart] = await db.select().from(carts).where(eq(carts.userId, userId));
+  return cart ?? null;
+}
+
+export async function updateCartZipCode(userId: string, zipCode: string) {
+  const [cart] = await db
+    .insert(carts)
+    .values({ userId, zipCode })
+    .onConflictDoUpdate({
+      target: carts.userId,
+      set: { zipCode, updatedAt: new Date() },
+    })
+    .returning();
+  return cart;
+}
+
+export async function updateCartCoupon(
+  userId: string,
+  couponCode: string | null,
+) {
+  const [cart] = await db
+    .insert(carts)
+    .values({ userId, couponCode })
+    .onConflictDoUpdate({
+      target: carts.userId,
+      set: { couponCode, updatedAt: new Date() },
+    })
+    .returning();
+  return cart;
+}
+
+export async function getCoupon(code: string) {
+  const [coupon] = await db
+    .select()
+    .from(coupons)
+    .where(eq(coupons.code, code));
+  return coupon ?? null;
+}
+
+export async function removeCartCoupon(userId: string) {
+  const [cart] = await db
+    .update(carts)
+    .set({ couponCode: null, updatedAt: new Date() })
+    .where(eq(carts.userId, userId))
+    .returning();
+  return cart;
 }

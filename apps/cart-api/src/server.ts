@@ -13,7 +13,7 @@ app.get("/scalar", Scalar({ url: "/doc" }));
 const server = serve(
   {
     fetch: app.fetch,
-    port: env.PRODUCTS_PORT,
+    port: env.CART_PORT,
   },
   (info) => {
     console.log(`Server is running on http://localhost:${info.port}`);
