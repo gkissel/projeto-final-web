@@ -1,0 +1,39 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.3.5/schema.json",
+  "extends": ["../../biome.json"],
+  "files": {
+    "ignoreUnknown": true,
+    "includes": ["**", "!node_modules", "!.next", "!dist", "!build"]
+  },
+  "linter": {
+    "rules": {
+      "suspicious": {
+        "noUnknownAtRules": "off"
+      },
+      "complexity": {
+        "noStaticOnlyClass": "off"
+      },
+      "nursery": {
+        "recommended": true,
+        "noNextAsyncClientComponent": "error",
+        "useSortedClasses": {
+          "fix": "safe",
+          "level": "warn",
+          "options": {
+            "attributes": ["className"],
+            "functions": ["cn", "tv", "className"]
+          }
+        }
+      },
+      "style": {
+        "recommended": true,
+        "useComponentExportOnlyModules": {
+          "level": "info",
+          "options": {
+            "allowExportNames": ["metadata", "viewport"]
+          }
+        }
+      }
+    }
+  }
+}

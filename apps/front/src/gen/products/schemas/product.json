@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "slug": { "type": "string", "example": "tenis-super-confortavel" },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "price": { "type": "number", "example": 299.9 },
+    "stock": { "type": "integer", "minimum": 0 },
+    "category": { "type": "string" },
+    "imageUrl": { "type": "string", "format": "uri" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  },
+  "required": [
+    "id",
+    "slug",
+    "title",
+    "description",
+    "price",
+    "stock",
+    "category",
+    "imageUrl",
+    "createdAt",
+    "updatedAt"
+  ],
+  "x-readme-ref-name": "Product"
+}

@@ -1,0 +1,46 @@
+{
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "productId": { "type": "string", "format": "uuid" },
+    "quantity": { "type": "integer", "minimum": 1 },
+    "unitPrice": { "type": "number", "minimum": 0 },
+    "subtotal": { "type": "number", "minimum": 0 },
+    "product": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "slug": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "stock": { "type": "integer", "minimum": 0 },
+        "category": { "type": "string" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "slug",
+        "title",
+        "description",
+        "price",
+        "stock",
+        "category",
+        "imageUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "productId",
+    "quantity",
+    "unitPrice",
+    "subtotal",
+    "product"
+  ],
+  "x-readme-ref-name": "CartItem"
+}

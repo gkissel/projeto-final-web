@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "totalItems": { "type": "integer", "minimum": 0 },
+    "totalQuantity": { "type": "integer", "minimum": 0 },
+    "totalAmount": { "type": "number", "minimum": 0 }
+  },
+  "required": ["totalItems", "totalQuantity", "totalAmount"],
+  "x-readme-ref-name": "CartSummary"
+}

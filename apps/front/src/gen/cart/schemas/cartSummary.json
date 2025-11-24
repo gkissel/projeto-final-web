@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "totalItems": { "type": "integer", "minimum": 0 },
+    "totalQuantity": { "type": "integer", "minimum": 0 },
+    "subtotal": { "type": "number", "minimum": 0 },
+    "shipping": { "type": "number", "minimum": 0 },
+    "discount": { "type": "number", "minimum": 0 },
+    "totalAmount": { "type": "number", "minimum": 0 },
+    "zipCode": { "type": ["string", "null"] },
+    "couponCode": { "type": ["string", "null"] }
+  },
+  "required": [
+    "totalItems",
+    "totalQuantity",
+    "subtotal",
+    "shipping",
+    "discount",
+    "totalAmount"
+  ],
+  "x-readme-ref-name": "CartSummary"
+}
