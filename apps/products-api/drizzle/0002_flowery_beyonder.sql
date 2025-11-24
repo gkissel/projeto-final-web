@@ -1,0 +1,2 @@
+DROP INDEX "products_search_idx";--> statement-breakpoint
+CREATE INDEX "products_search_idx" ON "products" USING bm25 ("id","title","description","category") WITH (key_field=id,text_fields='{"title_text":{"tokenizer":{"type":"default","lowercase":true},"column":"title"},"title_autocomplete":{"tokenizer":{"type":"ngram","min_gram":2,"max_gram":5,"prefix_only":true},"column":"title"},"description_text":{"tokenizer":{"type":"default","lowercase":true},"column":"description"},"category_text":{"tokenizer":{"type":"default","lowercase":true},"column":"category"}}');

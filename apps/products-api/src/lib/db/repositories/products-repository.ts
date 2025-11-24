@@ -1,5 +1,5 @@
+import { and, desc, eq, ilike, type SQL, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, type SQL, sql } from "drizzle-orm";
 import { slugify } from "../../utils/slug";
 import { db } from "../index";
 import { type Product, products } from "../schemas/db-schema";
@@ -106,7 +106,7 @@ export async function listProducts(filters: ListProductsFilters) {
   const conditions: SQL<unknown>[] = [];
 
   if (category) {
-    conditions.push(eq(products.category, category));
+    conditions.push(ilike(products.category, category));
   }
 
   if (search) {

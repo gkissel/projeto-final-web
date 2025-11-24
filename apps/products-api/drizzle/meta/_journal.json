@@ -15,6 +15,13 @@
       "when": 1763130495077,
       "tag": "0001_long_nebula",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1763765651512,
+      "tag": "0002_flowery_beyonder",
+      "breakpoints": true
     }
   ]
 }

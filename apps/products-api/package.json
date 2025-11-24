@@ -7,10 +7,11 @@
     "lint": "biome check --write",
     "format": "biome format --write",
     "build": "tsc",
-    "start": "pnpm env:load node dist/server.js",
+    "start": "pnpm env:load tsx src/server.ts",
     "swagger": "pnpm env:load tsx src/swagger.ts && pnpm lint",
     "db:generate": "pnpm env:load drizzle-kit generate",
-    "db:migrate": "pnpm env:load drizzle-kit migrate"
+    "db:migrate": "pnpm env:load drizzle-kit migrate",
+    "db:seed": "pnpm env:load tsx src/seed.ts"
   },
   "dependencies": {
     "@hono/node-server": "^1.19.6",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.2.6",
+    "@faker-js/faker": "^10.1.0",
     "@total-typescript/ts-reset": "^0.6.1",
     "@types/node": "^24.10.1",
     "@types/pg": "^8.15.6",

@@ -1,7 +1,7 @@
 import { serve } from "@hono/node-server";
 import { env } from "@repo/env";
 import { Scalar } from "@scalar/hono-api-reference";
-import { app } from "./index.js";
+import { app } from "./index";
 
 app.doc31("/docs", {
   openapi: "3.1.0",

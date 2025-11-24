@@ -1,8 +1,9 @@
 {
   "compilerOptions": {
-    "target": "ESNext",
-    "module": "NodeNext",
+    "target": "esnext",
+    "module": "esnext",
     "strict": true,
+    "moduleResolution": "bundler",
     "strictNullChecks": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
